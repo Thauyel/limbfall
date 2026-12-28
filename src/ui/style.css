@@ -1,0 +1,102 @@
+/* One rem is 2% of the screen height, so the display keeps its size from 1280x720 to 2560x1600 and under Windows scaling. */
+:root{--ink:#0b0d12;--panel:#0b0d12e0;--dim:#c9ced8;--line:#ffffff2e;color-scheme:dark}
+html{font-size:max(10.5px,min(2vh,1.125vw))}
+*{box-sizing:border-box;margin:0}
+body{background:#000;overflow:hidden;width:100vw;height:100vh;color:#fff;user-select:none;-webkit-user-select:none;font:600 1rem/1.15 "Barlow Condensed",Bahnschrift,"Roboto Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+#hud,#ui{font-stretch:75%} /* not next to font: the packer would merge the two into a rule that browsers reject */
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+button,input,legend{font:inherit;font-stretch:inherit;color:inherit}
+.you{--c:#f2a414}.blue{--c:#2c6fe8}.green{--c:#3fa33a}.pink{--c:#e052ae} /* as in ROSTER, src/fighter.js */
+kbd{font:inherit;font-weight:700;font-stretch:inherit;background:#fff;color:#111;border-radius:.25rem;padding:0 .4em;display:inline-block;min-width:1.35em;text-align:center}
+
+/* ---- display during the fight ---- */
+#hud{position:absolute;inset:0;pointer-events:none;overflow:hidden;contain:strict}
+#hud.quiet>:not(.wipe){visibility:hidden}
+.strip{position:absolute;left:1rem;right:1rem;bottom:.8rem;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:1rem}
+.card{display:flex;align-items:center;gap:.65rem;padding:.4rem .8rem .4rem .5rem;background:var(--panel);border-radius:.5rem;width:max-content;transition:opacity .3s}
+.card .doll{height:3.7rem;flex:none;overflow:visible}.card b{font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:.35rem;white-space:nowrap}
+.card.you{border:.125rem solid var(--c);min-width:17rem}.card.you .doll{height:7.25rem}.card.you b{font-size:1.5rem}
+.card p{margin-top:.3rem;font-size:1.05rem;white-space:nowrap}.card p strong{font-weight:800;font-size:1.35rem}.card p.none{color:var(--dim)}
+.held.low span{color:var(--ink);background:#fff;border-radius:.2rem;padding:0 .3em}
+.pips{display:flex;gap:.25rem;margin-top:.35rem}.pips i{width:.62rem;height:.62rem;border-radius:50%;background:#ffffff38}.pips .on{background:var(--c)}
+.dead .doll,.dead .pips{opacity:.45}.dead p{display:none}.out{display:none;font-size:.85rem;font-weight:700;background:#ffffff2b;border-radius:.2rem;padding:.05rem .35rem}.dead .out{display:block}
+.rivals{display:flex;gap:.6rem;justify-self:end}
+.bleed{display:inline-flex;gap:.15rem}.bleed svg{height:1.15rem;animation:pulse .8s infinite alternate ease-in-out}
+@keyframes pulse{from{transform:scale(.82)}to{transform:scale(1.12)}}
+.mid{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.pill{background:var(--panel);border-radius:.3rem;padding:.12rem .6rem .16rem;white-space:nowrap;width:max-content}
+.feed{display:flex;flex-direction:column;align-items:center;gap:.25rem}.feed p{font-size:1.05rem;font-weight:500}.feed p b{font-weight:800;color:color-mix(in srgb,var(--c) 72%,#fff)}
+.feed .kill{font-size:1.2rem;font-weight:600}.where{font-size:.92rem;color:var(--dim)}.where .bleed{vertical-align:-.15rem;margin-right:.3rem}.where .bleed svg{height:.95rem}
+.help{font-size:1.25rem;padding:.35rem .9rem .4rem;margin-bottom:.35rem;border-radius:.4rem}
+.help kbd,.prompt kbd,.skip kbd{margin:0 .1em}
+.strip .card{transition:opacity .2s}.strip .faded{opacity:.28}
+.at{position:absolute;left:0;top:0;will-change:transform}
+.me{z-index:1}.me>div{transform:translate(-50%,-100%);font-weight:800;font-size:1.2rem;text-align:center;text-shadow:0 0 .25rem #000,0 0 .25rem #000}.me>div>svg{display:block;width:1.2rem;margin:auto}.me .bleed{position:absolute;left:100%;top:.1rem;padding-left:.25rem}.me .bleed svg{filter:drop-shadow(0 0 .12rem #000)}
+.prompt>div{transform:translate(-50%,-100%);font-size:1.1rem}
+.cross svg{display:block;width:6rem;height:6rem;margin:-3rem 0 0 -3rem;overflow:visible}
+.off>div{transform:translate(-50%,-50%);display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--panel);border:.14rem solid var(--c)}
+.off .doll{height:1.9rem}.off i{position:absolute;left:50%;top:50%;width:0;height:0}.off i::before{content:"";position:absolute;left:1.45rem;top:-.5rem;border:.5rem solid transparent;border-left:.75rem solid var(--c)}
+.signal>div{transform:translate(-100%,-50%);background:#fff;color:#111;font-weight:800;font-size:1.3rem;border-radius:.3rem;padding:.3rem .8rem;margin-left:-1rem;white-space:nowrap;animation:blink .25s infinite alternate steps(2)}.signal.left>div{transform:translate(1rem,-50%);margin:0}
+@keyframes blink{to{background:var(--ink);color:#fff}}
+.hurt{width:0;height:0}.hurt svg{position:absolute;width:11rem;height:11rem;left:-5.5rem;top:-5.5rem;opacity:0}
+.woozy{position:absolute;left:-100vw;top:-100vh;width:200vw;height:200vh;backdrop-filter:blur(.24rem);background:radial-gradient(closest-side,transparent 34%,#0007 75%);mask-image:radial-gradient(closest-side,transparent 30%,#000 62%);will-change:transform}
+.low .woozy{backdrop-filter:none}
+/* Blood at the edges of the picture: under a third of your body health, then under a sixth. */
+.faint{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 52%,#6d070dd9 118%);opacity:0;transition:opacity .5s}.faint.bad{opacity:.55}.faint.worse{opacity:1;animation:faint 1s infinite alternate ease-in-out}@keyframes faint{to{opacity:.62}}
+.tops{position:absolute;left:0;right:0;top:14%;display:flex;flex-direction:column;align-items:center;gap:.6rem}.notice{font-size:1.7rem;font-weight:800;padding:.4rem 1.2rem .5rem;border-radius:.4rem;display:flex;align-items:center;gap:.6rem}.notice .bleed svg{height:1.7rem}
+.skip{position:relative;text-align:center;font-size:1.25rem;padding:.5rem 1.2rem .6rem;border-radius:.4rem;overflow:hidden}.skip b{display:block;font-size:1.9rem;font-weight:800;line-height:1.1}.skip i{position:absolute;left:0;bottom:0;height:.25rem;width:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+
+/* The band for round intro and result is cut at a slant, like the title. */
+.banner{position:absolute;left:0;right:0;top:2.6rem;height:14.5rem;background:#0b0d12ee;clip-path:polygon(0 1.6rem,100% 0,100% calc(100% - 1.6rem),0 100%);display:flex;align-items:center;gap:2rem;padding:0 12vw}
+.ending .banner{top:auto;bottom:1.4rem}.ending :is(.mine,.rivals,.where){visibility:hidden}.ending .mid{transform:translateY(-15rem)}
+.banner .doll{height:10.5rem;flex:none}.banner small{display:block;font-size:1.4rem;color:var(--dim)}.banner strong{display:block;font-size:5.2rem;line-height:1;font-weight:800;letter-spacing:-.01em;margin:0 0 .7rem}.banner p{font-size:1.4rem;font-weight:500}
+.banner .count{margin-left:auto;font-size:11rem;line-height:1;font-weight:800;width:1.1em;text-align:right}
+.banner .scores{margin-left:auto;display:grid;gap:.55rem}.banner .scores div{display:grid;grid-template-columns:5.2rem auto;align-items:center;font-size:1.3rem;font-weight:700}.banner .scores .pips{margin:0;gap:.35rem}.banner .scores .pips i{width:.85rem;height:.85rem}
+.banner .colour{color:color-mix(in srgb,var(--c) 85%,#fff)}
+
+/* ---- screens ---- */
+.toast{position:absolute;left:50%;top:.35rem;transform:translateX(-50%);font-size:1.4rem;padding:.4rem 1rem .5rem;pointer-events:none;z-index:1}.toast kbd,.keys-note kbd{margin:0 .15em}
+.note.keys-note{margin-top:2.4rem}.keys-note kbd:not(:first-child){margin-left:1.2em}
+#ui{position:absolute;inset:0}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:safe center;padding:3rem 7vw;overflow:auto;background:linear-gradient(90deg,#0b0d12f7 0,#0b0d12eb 38%,#0b0d1299 60%,#0b0d1210 88%)}
+.screen.wide{background:#0b0d12ee}
+.screen>*{flex:none}
+.screen h2{font-size:3.4rem;font-weight:800;line-height:1;letter-spacing:-.01em;margin-bottom:1.6rem}
+.logo{position:relative;width:max-content;font-size:9.4rem;font-weight:800;line-height:.86;letter-spacing:-.012em;margin-left:-.04em}
+.logo span{display:block}.logo .top{clip-path:polygon(-5% -20%,110% -20%,110% 36%,-5% 60%)}.logo .low{position:absolute;inset:0;clip-path:polygon(-5% 62%,110% 38%,110% 130%,-5% 130%);transform:translate(.055em,.03em) rotate(.5deg);transform-origin:0 60%;color:transparent;background:var(--blood) 0 0/100% 100%;background-clip:text;-webkit-background-clip:text}
+.lead{font-size:1.35rem;font-weight:500;color:var(--dim);max-width:25em;margin:1.3rem 0 2rem;line-height:1.3;text-wrap:balance}
+.menu{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
+.btn{border:0;background:none;cursor:pointer;font-size:2rem;font-weight:700;line-height:1;padding:.5rem 1.6rem .6rem .8rem;margin-left:-.8rem;border-radius:.3rem;text-align:left;transition:padding .12s,background .12s;min-width:13rem}
+.btn:hover{background:#ffffff1f;padding-left:1.1rem}
+.btn:focus-visible,.btn.main{background:#f2a414;color:#0b0d12;outline:none}.btn:focus-visible{padding-left:1.1rem;box-shadow:0 0 0 .15rem #0b0d12,0 0 0 .3rem #fff}.btn.main:hover{background:#ffb937}
+.row{display:flex;gap:1rem;margin-top:2rem}.row .btn{margin-left:0;min-width:0;padding-inline:1.2rem;background:#ffffff1f;transition:background .12s}.row .btn:hover{background:#ffffff38}.row .btn.main,.row .btn:focus-visible{background:#f2a414}
+fieldset{border:0;padding:0;margin-bottom:1.5rem;min-width:0}legend,.label{font-size:1.15rem;font-weight:700;color:var(--dim);margin-bottom:.45rem;padding:0}
+.seg{display:flex;width:max-content;background:#0b0d12b8;border-radius:.4rem;box-shadow:inset 0 0 0 .1rem var(--line)}
+.seg label,.pick label{cursor:pointer;position:relative}.seg input,.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:block;font-size:1.3rem;font-weight:700;padding:.45rem 1.3rem .55rem;border-radius:.4rem;min-width:6.2rem;text-align:center;transition:background .12s}.seg label:hover span{background:#ffffff1f}.seg input:checked+span{background:#fff;color:#0b0d12}
+.seg input:focus-visible+span,.pick input:focus-visible+span,.range input:focus-visible{outline:.18rem solid #f2a414;outline-offset:.18rem}
+.note{font-size:1.1rem;font-weight:500;color:var(--dim);margin-top:.5rem}
+.pick{display:flex;gap:.8rem}.pick span{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:11.5rem;padding:1rem .8rem .9rem;border-radius:.5rem;background:#0b0d12b8;box-shadow:inset 0 0 0 .1rem var(--line);text-align:center;transition:background .12s}
+.pick .doll{height:6.4rem}.pick b{font-size:1.5rem;font-weight:800}.pick em{font-style:normal;font-weight:500;font-size:1.05rem;color:var(--dim);line-height:1.2}
+.pick label:hover span{background:#171b25e0}.pick input:checked+span{box-shadow:inset 0 0 0 .16rem var(--c);background:#0b0d12e6}.pick input:not(:checked)+span>*{opacity:.4;filter:grayscale(1)}
+.grid{display:grid;grid-template-columns:max-content 26rem;gap:.9rem 2.5rem;align-items:center}.grid>.label{margin:0;font-size:1.25rem;color:#fff}.grid fieldset{margin:0}
+.range{display:grid;grid-template-columns:1fr 3.4rem;gap:1rem;align-items:center;font-size:1.25rem}.range output{text-align:right}
+.range input{appearance:none;width:100%;height:1.6rem;background:none;cursor:pointer;border-radius:.3rem;margin:0}
+.range input::-webkit-slider-runnable-track{height:.5rem;border-radius:.25rem;background:linear-gradient(90deg,#fff var(--v),#ffffff33 var(--v))}.range input::-webkit-slider-thumb{appearance:none;width:1.4rem;height:1.4rem;margin-top:-.45rem;border-radius:50%;background:#fff;border:.3rem solid #0b0d12;box-shadow:0 0 0 .12rem #fff}
+.range input::-moz-range-track{height:.5rem;border-radius:.25rem;background:linear-gradient(90deg,#fff var(--v),#ffffff33 var(--v))}.range input::-moz-range-thumb{width:.8rem;height:.8rem;border-radius:50%;background:#fff;border:.3rem solid #0b0d12;box-shadow:0 0 0 .12rem #fff}
+.howto{display:grid;grid-template-columns:repeat(2,max-content);gap:2rem 5rem}.howto h3{font-size:1.5rem;font-weight:800;margin-bottom:.8rem}
+.keys{display:grid;grid-template-columns:max-content max-content;gap:.55rem 1.2rem;font-size:1.2rem;font-weight:500;align-items:center}.keys dt{text-align:right;white-space:nowrap}.keys dd{margin:0}
+.states{display:flex;gap:1.6rem;text-align:center;font-size:1.05rem;font-weight:500}.states .doll{height:6.6rem;display:block;margin:0 auto .5rem}.states b{display:block;font-size:1.2rem}
+.shapes{display:grid;grid-template-columns:2.4rem max-content;gap:.7rem 1rem;align-items:center;font-size:1.2rem;font-weight:500;margin-top:1.8rem}.shapes svg{width:2.4rem;fill:none;stroke-width:2.4}
+table{border-collapse:collapse;font-size:1.3rem;font-weight:500}th{font-weight:600;color:var(--dim);font-size:1.1rem;text-align:right;padding:.2rem 1.4rem .6rem;white-space:nowrap}td{text-align:right;padding:.55rem 1.4rem;border-top:.08rem solid var(--line);white-space:nowrap}
+td:first-child,th:first-child,td:last-child,th:last-child{text-align:left}td:first-child b{display:flex;align-items:center;gap:.7rem;font-size:1.4rem;font-weight:800;color:color-mix(in srgb,var(--c) 80%,#fff)}td .doll{height:2.7rem}td .pips{margin:0;justify-content:flex-end}tr.you td{background:#f2a4141c}
+.gpu{position:absolute;right:3vw;bottom:3vw;width:27rem;padding:1.1rem 1.3rem 1.2rem;background:var(--ink);border-radius:.6rem;box-shadow:0 0 0 .1rem var(--line);font-size:1.12rem;font-weight:500;line-height:1.3}.gpu h3{font-size:1.4rem;font-weight:800;margin-bottom:.3rem}.gpu ol{margin:.6rem 0 .9rem;padding-left:1.3rem}.gpu li+li{margin-top:.3rem}.gpu .btn{margin:0;font-size:1.2rem;min-width:0;padding:.4rem 1rem .5rem;background:#ffffff24}.gpu .btn:hover{padding-left:1rem;background:#ffffff3d}.gpu .btn:focus-visible{background:#f2a414;padding-left:1rem}
+/* A trace of see-through, or the browser would not bother to paint the display that is being warmed up behind it. */
+.boot{align-items:center;text-align:center;background:#0b0d12fc}.boot .doll{height:15rem;margin:2.6rem 0 1rem}.boot p{font-size:1.4rem;color:var(--dim);min-height:1.3em;max-width:34em}
+@media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition-duration:0s!important}}
+.cross svg{width:1px;height:1px;margin:0}.cross .o{stroke:#0b0d12;stroke-width:5;stroke-opacity:.9}.mark .in{stroke-width:3.4}.mark .o{stroke-width:7}
+.aiming,.aiming *{cursor:none!important}
+.warm .hurt svg,.warm .mark,.warm .faint{opacity:1}.warm .wipe{transform:none!important;opacity:.5}
+.paused :is(.banner,.cross,.prompt,.mid,.mine,.notice,.skip,.hurt,.signal){visibility:hidden}
+.wipe{position:absolute;inset:0 -12vw;background:var(--ink);clip-path:polygon(6vw 0,100% 0,calc(100% - 6vw) 100%,0 100%);transform:translateX(-115%)}

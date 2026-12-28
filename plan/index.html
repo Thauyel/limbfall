@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Limbfall game plan</title>
+<meta name="claude:search" content="Design plan for Limbfall, a gory 2D physics platform shooter against AI rivals, similar to Stick Fight. Shows rendered pictures of five maps, eight injury states and all 19 falling weapons and utilities, with rules, exact numbers, controls, AI, technology, build order, tests and risks. White snow page with blood red accents.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--snow:#f0f4f7;--ink:#14181d;--soft:#4a545f;--red:#ad0011;--slate:#2b3440;--line:#c5cfd8}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n,summary{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(64px,13vw,168px);line-height:.84}h2{font-size:clamp(34px,4.6vw,52px);max-width:22ch}h3{font-size:26px}
+p{margin:.6em 0;max-width:68ch}img{display:block;max-width:100%;height:auto}a{color:var(--red)}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.hero{position:relative;min-height:min(86vh,860px);display:grid;align-items:end;background:#33424a url(img/hero-sawmill.jpg) 46% 50%/cover;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1115d9,#0b111566 42%,#0b111500 70%),linear-gradient(0deg,#0b1115b3,#0b111500 45%)}
+.hero div{position:relative;padding:32px max(5vw,16px);max-width:760px}.hero p{font-size:clamp(18px,2vw,22px);line-height:1.4;max-width:34ch}
+nav{position:sticky;top:0;z-index:2;background:var(--red);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw - 12px,4px)}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:12px}nav a:hover{background:#0003}:focus-visible{outline:3px solid #f2a414;outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px 56px;margin-top:28px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:20px 32px;margin-top:32px}.n{font-size:64px;color:var(--red);display:block}
+.dark{background:var(--slate);color:#fff}.dark a{color:#ffb3b3}
+.bodies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;margin-top:32px}.bodies p{margin:4px 0 0;font-size:16px;line-height:1.45;color:#d9e0e8}.bodies img{width:100%}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px 14px;margin:18px 0 44px}.items img{width:100%}.items p{margin:2px 0 0;font-size:15px;line-height:1.4;color:#d9e0e8}.items b{font-size:18px}
+figure{margin:0}figcaption{padding-top:12px}figcaption p{margin:.3em 0 0;font-size:16px;line-height:1.5}
+.shot{border:0;padding:0;background:none;cursor:zoom-in;width:100%}.shot img{width:100%}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px;margin-top:32px}.maps figure:first-child{grid-column:1/-1}
+table{border-collapse:collapse;width:100%;margin-top:24px}th,td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-top:1px solid var(--line)}th{border:0;font-weight:700;color:var(--soft)}td:first-child{font-weight:700}
+kbd{font:700 15px/1 Barlow,sans-serif;background:#fff;border:1px solid #9fabb6;border-bottom-width:3px;border-radius:5px;padding:4px 8px;white-space:nowrap;justify-self:start}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;align-items:center;margin-top:14px}
+ol.steps{list-style:none;padding:0;margin:32px 0 0;counter-reset:s}ol.steps li{counter-increment:s;display:grid;grid-template-columns:84px minmax(0,1.1fr) minmax(0,1fr);gap:4px 28px;padding:18px 0;border-top:1px solid var(--line)}ol.steps li::before{content:counter(s);font:800 56px/.9 "Barlow Condensed",sans-serif;color:var(--red);grid-row:span 2}ol.steps p{margin:0}ol.steps .c{color:var(--soft)}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 16px;align-items:center;margin-top:20px;max-width:760px}.bar i{display:block;flex:none;height:26px;background:var(--red);min-width:3px}.bar span{display:flex;align-items:center;gap:10px}.bar b{flex:none}
+.wide{background:#c98261 url(img/hero-train.jpg) 60% 45%/cover;min-height:min(62vh,600px)}
+dialog{border:0;padding:0;max-width:98vw;max-height:96vh;background:#000}dialog img{max-width:98vw;max-height:96vh}dialog::backdrop{background:#000d}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs p{margin:0}.bodies{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.maps{grid-template-columns:minmax(0,1fr)}.items{grid-template-columns:repeat(2,minmax(0,1fr))}ol.steps li{grid-template-columns:52px minmax(0,1fr)}ol.steps li::before{font-size:44px}ol.steps .c{grid-column:2}.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-top:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}}
+.tag{display:inline-block;width:15px;height:15px;border:3px solid currentColor;vertical-align:-1px;margin-right:9px}.ranged{border-radius:50%;color:#fff}.melee{transform:rotate(45deg);color:#7fe0ff}.utility{border:0;background:linear-gradient(currentColor,currentColor) 50%/100% 5px no-repeat,linear-gradient(currentColor,currentColor) 50%/5px 100% no-repeat;color:#7dffb0}
+h3+table{margin-top:14px}.strip img{width:100%}
+</style></head><body>
+
+<header class="hero"><div><h1>Limbfall</h1><p>You against three AI fighters on small, deadly platforms. Weapons fall from the sky. What gets shot off stays off.</p></div></header>
+<nav aria-label="Sections"><a href="#review">Review</a><a href="#match">Match</a><a href="#damage">Damage</a><a href="#drops">Drops</a><a href="#maps">Maps</a><a href="#rivals">Rivals</a><a href="#look">Look</a><a href="#tech">Technology</a><a href="#build">Build order</a><a href="#risks">Risks</a></nav>
+
+<section class="band"><div class="in"><h2>What you are looking at</h2>
+<p>The game is built and playable. This page describes it as it is now, with its final numbers. The pictures are posed scenes from the planning stage, so details in the game look a little different.</p>
+<p>“Limbfall” is a working title, and so are the fighters’ names.</p>
+<div class="figs"><p><span class="n">5</span>maps, a new one every round</p><p><span class="n">19</span>items that fall from the sky</p><p><span class="n">10</span>body parts that break or come off</p><p><span class="n">3</span>AI rivals, each with a fighting style</p></div></div></section>
+
+<section class="band" id="review" style="background:#fff"><div class="in"><h2>What the review changed</h2>
+<table class="stack"><thead><tr><th>Problem found</th><th>What the plan says now</th></tr></thead><tbody>
+<tr><td>Bodies made only of powered joints fell over: 0 of 24 shoves survived.</td><td>Each fighter rides on a hidden upright capsule. The same shoves gave 24 of 24.</td></tr>
+<tr><td>Most guns killed by headshot before any limb came off.</td><td>New health and damage. In matches between AI fighters, 96% now lose the use of a limb before they die.</td></tr>
+<tr><td>Rounds could go on forever once 10 items lay out of reach.</td><td>Items vanish after 15 seconds, and from 90 seconds everyone bleeds.</td></tr>
+<tr><td>One lost leg stranded you on the ground floor.</td><td>Hopping is faster and higher. A one-legged fighter can reach every platform on all five maps.</td></tr>
+<tr><td>On the space station a normal jump would leave the screen for 5 seconds.</td><td>It has its own take-off speed: 5 units high, 3 seconds.</td></tr>
+<tr><td>Fighters blended into the scenery, and the display covered the sky.</td><td>Every fighter has a light outline. The display moved to the bottom.</td></tr>
+<tr><td>Left and right swapped when a fighter turned, and wounded looked the same as broken.</td><td>Sides are now the fighter’s own. Fine, wounded, broken and gone each look different.</td></tr>
+<tr><td>Rivals were to be tested in full matches before rounds existed.</td><td>Rounds and hazards are built first, and the game rules run without graphics so tests are fast.</td></tr>
+<tr><td>Every new kind of gunfire would have frozen the game for 4 to 6 seconds.</td><td>All lights exist from the start and only change brightness. Everything is prepared on the loading screen.</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="match"><div class="in"><h2>The last one alive wins the round, and five rounds win the match</h2>
+<div class="two"><div><h3>How a round runs</h3>
+<p>All four fighters start empty-handed, and it is everyone for themselves. The first four drops are always weapons, and one lands within 4 units of each fighter.</p>
+<p>After that, one item falls every 2.5 to 4.5 seconds: 45% ranged, 30% melee, 25% utility. At least half land where the worst-injured fighter can reach. None land in a pit. An item nobody takes blinks and vanishes after 15 seconds.</p>
+<p>A beam marks the landing spot 1.2 seconds ahead. A drop that lands on someone does 8 damage.</p>
+<p>From 90 seconds everyone loses 4 torso health a second and patch kits stop falling, so a round ends within about 2 minutes 45 seconds. If the last two die together, the round is replayed.</p>
+<p>If you die first, the rest plays at triple speed, and holding <kbd>Space</kbd> skips to the result. Maps come up in shuffled order, with no repeat until all five are played.</p></div>
+<div><h3>Controls</h3><div class="keys"><kbd>A</kbd><span>and <kbd>D</kbd> to run</span><kbd>Space</kbd><span>jump, or kick off a wall</span><kbd>S</kbd><span>drop through thin platforms</span><kbd>Mouse</kbd><span>aim the crosshair, left button to attack</span><kbd>Right button</kbd><span>throw what you hold</span><kbd>E</kbd><span>pick up, or swap with what you hold</span><kbd>Q</kbd><span>use your utility</span><kbd>F</kbd><span>kick, or headbutt without legs</span><kbd>Esc</kbd><span>pause and settings</span></div>
+<p>You carry one weapon and one utility. Nothing reloads: when a gun is empty you throw it, and melee weapons wear out.</p>
+<p>Settings: volume, gore level, screen shake, flashes, quality and restart. Round one shows one line of help at a time.</p></div></div>
+<h3 style="margin-top:44px">Movement numbers</h3>
+<table class="stack"><thead><tr><th>State</th><th>Speed</th><th>Jump height</th><th>Reaches</th></tr></thead><tbody>
+<tr><td>Healthy</td><td>7 units a second</td><td>3.6 units</td><td>Every platform on every map.</td></tr>
+<tr><td>One leg broken or gone</td><td>4.2 units a second</td><td>3.3 units</td><td>Every platform on every map.</td></tr>
+<tr><td>Both legs broken or gone</td><td>1.8 units a second</td><td>No jump</td><td>Climbs ledges up to 1.2 units with one good arm, and anything below.</td></tr></tbody></table>
+<p>A fighter is about 2 units tall and can steer fully in the air. The first two rows were checked by a script that tries every jump on the real platform layouts.</p></div></section>
+
+<section class="band dark" id="damage"><div class="in"><h2>Lose a body part and you lose what it did</h2>
+<p>Each of the ten parts has its own health and four states. Below 60% it is wounded: weaker, but it works. Below 25% it is broken: it hangs limp and is useless. At zero it comes off.</p>
+<div class="bodies" id="bodies"></div></div></section>
+
+<section class="band"><div class="in"><h2>The damage rules</h2>
+<table class="stack"><thead><tr><th>Part</th><th>Health</th><th>Wounded</th><th>Broken or gone</th></tr></thead><tbody>
+<tr><td>Head</td><td>110 health, at most 45 lost per hit</td><td>Your view blurs at the edges. Rivals aim worse.</td><td>Only zero kills.</td></tr>
+<tr><td>Torso</td><td>285 health</td><td>Nothing extra.</td><td>Only zero kills.</td></tr>
+<tr><td>Upper arm, forearm</td><td>34 health each</td><td>Aim wobbles by 3 degrees more.</td><td>The weapon drops. One working arm means one-handed items only. None means kicks and headbutts.</td></tr>
+<tr><td>Thigh, shin</td><td>50 and 34 health</td><td>20% slower.</td><td>Hop with one, crawl with none. You can still shoot.</td></tr></tbody></table>
+<div class="two"><div><h3>How damage spreads</h3><p>30% of any limb damage also reaches the torso, so limb hits still win fights.</p><p>Bullets and blades take a part straight to zero. Blunt weapons break an unbroken limb first and need a second hit to tear it off.</p><p>A blast hits the three nearest parts, with full damage at the centre and none at 3 units.</p></div>
+<div><h3>Bleeding and repair</h3><p>A fresh stump drains 1.5 torso health a second for 12 seconds, then clots. One lost limb costs 18 health, not your life.</p><p>Eight seconds after your first lost limb, a patch kit or spare limb falls within 4 units of you, once a round. Rivals get the same.</p><p>Severed limbs stay as physics objects. Anyone can pick one up and hit people with it for 15 damage.</p></div></div></div></section>
+
+<section class="band dark" id="drops"><div class="in"><h2>Everything falls from the sky</h2><p>The shape around a falling item tells you its class, so you never have to rely on colour. Kicks and headbutts do 7 damage, thrown items 12.</p><div id="items"></div></div></section>
+
+<section class="band" id="maps" style="background:#fff"><div class="in"><h2>Five maps, each with its own way to kill you</h2><p>Select a picture to see it full size.</p><div class="maps" id="mapgrid"></div></div></section>
+
+<section class="band" id="rivals"><div class="in"><h2>Three rivals who follow the same rules as you</h2>
+<table class="stack"><thead><tr><th>Rival</th><th>Style</th><th>In numbers</th></tr></thead><tbody>
+<tr><td>Gasper, blue</td><td>Keeps a distance and wants guns and high ground.</td><td>Ranged weapons count 1.3 times. Likes to stay 6 units away.</td></tr>
+<tr><td>Pail, green</td><td>Charges with melee weapons.</td><td>Melee weapons count 1.4 times. Retreats half as often.</td></tr>
+<tr><td>Static, pink</td><td>Steals drops, lays traps and finishes off the wounded.</td><td>Drops and wounded targets count 1.5 times.</td></tr></tbody></table>
+<h3 style="margin-top:44px">How they decide</h3>
+<table class="stack"><thead><tr><th>Option</th><th>Scores higher when</th><th>Never when</th></tr></thead><tbody>
+<tr><td>Fetch a drop</td><td>unarmed, low on ammo, or the drop is close</td><td>there is no safe route to it</td></tr>
+<tr><td>Attack</td><td>the target is in range, or wounded</td><td>a platform blocks the shot: move for a clear line first</td></tr>
+<tr><td>Back off</td><td>badly hurt, or a melee fighter is close</td><td>already backing off for 3 seconds</td></tr>
+<tr><td>Patch up</td><td>bleeding or missing a limb with a kit in hand</td><td>an enemy is within 3 units</td></tr>
+<tr><td>Lay a trap</td><td>holding one on a narrow platform</td><td>standing on their own escape route</td></tr></tbody></table>
+<div class="two"><div><h3>What keeps them sensible</h3><p>A choice lasts at least 0.6 seconds, so they don’t dither. Steps that end in a pit or a hazard are ruled out.</p><p>A target loses 40% of its score for each rival already on it. That stops all three from ganging up on you. For the first seconds of a round they leave you alone, unless you hit them first.</p></div>
+<div><h3>How they aim</h3><p>They go for legs on someone running and the weapon arm on someone shooting, but only when that part looks wider than their wobble. Otherwise they aim at the torso.</p></div></div>
+<table class="stack"><thead><tr><th>Difficulty</th><th>Reaction</th><th>Aim wobble, first to settled</th><th>Decisions a second</th></tr></thead><tbody>
+<tr><td>Easy</td><td>350 ms reaction</td><td>16 to 11 degrees</td><td>3 decisions a second</td></tr><tr><td>Normal</td><td>250 ms reaction</td><td>6.5 to 3.2 degrees</td><td>5 decisions a second</td></tr><tr><td>Hard</td><td>170 ms reaction</td><td>2.6 to 1.1 degrees</td><td>8 decisions a second</td></tr></tbody></table>
+<p>Rivals never get extra health or damage. You can choose one, two or three of them.</p></div></section>
+
+<div class="wide" role="img" aria-label="Close-up of Pail thrown through the air by a rocket on the train map, with one leg and one forearm torn off"></div>
+
+<section class="band" id="look" style="background:#fff"><div class="in"><h2>The look: 2D play, drawn in 3D</h2>
+<div class="two"><div><h3>Finding everyone at a glance</h3><p>Each fighter has a light outline in their own colour, always on. It disappears from a limb the moment it comes off. You also have a marker over your head.</p><p>Red belongs to blood. No fighter, drop marker or map uses it.</p><p>Each fighter has a different head: mask, gas mask, bucket or television. Scenery behind the fight fades into haze.</p></div>
+<div><h3>Gore and impact</h3><p>Blood flies as strands and drops, then sticks where it lands. It pools dark, runs over edges, sprays the wall behind and stays for the round.</p><p>Hits add a short freeze, screen shake and knockback. The last kill plays in slow motion. Sound effects are generated in code.</p></div></div>
+<h3 style="margin-top:44px">The display</h3><p>The figures are bodies seen from behind, so their right arm is on the right. The torso drains like a gauge. Stripes mean wounded, grey with a crack means broken, and an empty outline means gone. Each red drop is a bleeding stump. The dots are round wins.</p>
+<figure class="strip" style="margin-top:18px"><img src="img/display.jpg" width="1920" height="220" alt="The bottom of the screen: your large body figure with weapon and utility, then three smaller rival figures with missing limbs"></figure></div></section>
+
+<section class="band" id="tech"><div class="in"><h2>Technology</h2>
+<table class="stack"><thead><tr><th>Job</th><th>Tool</th><th>How it is used</th></tr></thead><tbody>
+<tr><td>Game rules</td><td>Plain JavaScript</td><td>Runs in fixed steps of 1/60 second with its own random seed and no graphics code. You and the rivals feed it the same kind of input. Tests play whole matches with it.</td></tr>
+<tr><td>Bodies</td><td>Rapier 2D 0.21</td><td>An upright capsule does the running, jumping and standing. The ten parts hang on it by powered joints and are hit one by one. To sever a limb, the game removes its joint. On death the capsule goes, and the body collapses.</td></tr>
+<tr><td>Shots</td><td>Rapier 2D 0.21</td><td>Bullets are instant line checks. Rockets, nails, grenades and thrown items are physics bodies.</td></tr>
+<tr><td>Maps</td><td>Plain data</td><td>Each map lists its platforms, which ones you can drop through, solid walls, hazards, moving parts and the edges where you die. Art, physics and rivals all read the same list.</td></tr>
+<tr><td>Graphics</td><td>three.js 0.188</td><td>One custom surface shader draws tiles, wood, rust, snow and blood, without any image files. Fighters are built once and reused, and each map is freed when it ends.</td></tr>
+<tr><td>Sound</td><td>Web Audio</td><td>Built into the browser.</td></tr><tr><td>Running it</td><td>Vite 8.4</td><td>Starts the game locally and packs it for sharing.</td></tr></tbody></table>
+<h3 style="margin-top:44px">Speed, measured on your laptop</h3><p>Time to draw one frame in a real fight, on high quality at 2560 by 1600 for the RTX card and on low quality at 1280 by 720 for the Intel chip. Your 165 Hz screen needs 6 ms, and 30 frames a second needs 33 ms.</p><div class="bar" id="bars"></div>
+<p>The game picks the quality by itself. If it notices it is running on the Intel chip, it shows how to switch the browser to the RTX card.</p></div></section>
+
+<section class="band" id="build" style="background:#fff"><div class="in"><h2>Build order, with a test for every step</h2><p>All eight steps are done and their tests pass, with one exception: grenades get more than twice the kills of a typical utility, because the other utilities help you more than they kill.</p><ol class="steps" id="steps"></ol></div></section>
+
+<section class="band" id="risks"><div class="in"><h2>What was risky</h2>
+<table class="stack"><thead><tr><th>Risk</th><th>What was done</th></tr></thead><tbody>
+<tr><td>The capsule makes bodies look stiff.</td><td>Loosen the joints for a moment after each hit, and let the capsule tip when someone is launched.</td></tr>
+<tr><td>The balance numbers are simulated, not played.</td><td>The simulation assumes 30% of shots and 60% of swings hit. Step 8 replaces that with real AI matches.</td></tr>
+<tr><td>AI matches say little about how it feels to you.</td><td>A scripted stand-in plays your side in the tests. How it feels in your hands is still open.</td></tr>
+<tr><td>The screen gets too messy to follow.</td><td>Keep at most 24 loose limbs, and dry old blood to a darker tone.</td></tr></tbody></table>
+<h3 style="margin-top:44px">Not in this version</h3><p>Online play, a second human player, gamepads, phones and a map editor.</p></div></section>
+
+<dialog id="big" aria-label="Full size picture"><img alt=""></dialog>
+<script>{
+const $=i=>document.getElementById(i);
+$('bodies').innerHTML=[['whole','Whole','Full speed, any weapon.'],['wounded','Wounded leg','Still works, 20% slower.'],['broken','Broken arm','Limp and useless. The pistol moves to the other hand.'],['arm','One arm gone','One-handed items only. The stump bleeds.'],['noarms','Both arms gone','Kicks and headbutts.'],['hop','One leg gone','Hops at 60% speed.'],['crawl','Both legs gone','Crawls, and can still shoot.'],['dead','Head gone','Dead. The body drops, the head rolls.']].map(([f,t,d])=>`<figure><img src="img/body-${f}.jpg" width="800" height="800" alt="Yellow fighter: ${t.toLowerCase()}"><h3 style="margin-top:10px">${t}</h3><p>${d}</p></figure>`).join('');
+$('items').innerHTML=[['Ranged','ranged','a white circle',[['pistol','Pistol','One hand. 18 damage, 4 shots a second, 12 shots.'],['smg','SMG','One hand. 9 damage, 12 a second, 32 shots.'],['shotgun','Pump shotgun','Two hands. 8 pellets of 9, 1.1 a second, 6 shots.'],['rifle','Assault rifle','Two hands. 14 damage, 7 a second, 30 shots.'],['nailgun','Nail gun','One hand. 14 damage, 5 a second, 24 nails. Pins limbs to walls.'],['railgun','Railgun','Two hands. 90 damage, 3 shots with a slow charge. Goes through everyone in line.'],['rocket','Rocket launcher','Two hands. 100 blast damage, 2 rockets.']]],['Melee','melee','a blue diamond',[['katana','Katana','One hand. 34 damage, 1.8 swings a second. Takes an arm or shin in one hit.'],['axe','Fire axe','Two hands. 50 damage, 1.2 a second. Takes any limb in one hit.'],['chainsaw','Chainsaw','Two hands. 90 damage a second, 5 seconds of fuel.'],['sledge','Sledgehammer','Two hands. 50 damage, 1 a second. Breaks bones and launches people.'],['bat','Nail bat','One hand. 26 damage, 1.7 a second. Wounds bleed for 4 seconds.']]],['Utility','utility','a green cross',[['grenade','Frag grenade','90 blast damage, 1.5 second fuse. Two in a pack.'],['shield','Riot shield','Blocks 180 damage from the front.'],['grapple','Grapple hook','Pulls you to a platform, or a rival to you. 6 uses.'],['jetpack','Jetpack','5 seconds of flight. Explodes if shot.'],['trap','Bear trap','30 damage: breaks the shin and holds for 2 seconds. Two in a pack.'],['patch','Patch kit','Stops bleeding, mends one broken limb and restores 70 torso health.'],['spare','Spare limb','Replaces one lost limb at 60% health and seals the stump.']]]].map(([c,k,sh,l])=>`<h3 style="margin-top:32px"><i class="tag ${k}"></i>${c}: ${sh}</h3><div class="items">${l.map(([f,t,d])=>`<div><img src="img/item-${f}.jpg" width="600" height="380" loading="lazy" alt=""><b>${t}</b><p>${d}</p></div>`).join('')}</div>`).join('');
+$('mapgrid').innerHTML=[['locker','Cold Storage','A meat locker with a giant fan. Two spiked rollers fill the gap between the floors and take 60 health a second from whatever touches them, limb by limb.'],['roofs','Neon Rooftops','Rain, a swinging crane beam and a long drop. Wet roofs are slippery. Miss a jump and you are dead.'],['train','Dusk Freight','A moving freight train. Fall off and it leaves without you. Every 12 seconds a striped signal bar sweeps over the upper deck at head height, with a whistle 1.5 seconds before.'],['sawmill','Whiteout Sawmill','A saw blade between two snowy ledges cuts off any part that touches it. Snow shows every drop, so you can follow a bleeding rival’s trail.'],['orbit','Orbital Breach','One fifth of normal gravity. Recoil pushes you back, and the torn hull slowly pulls everything towards space.']].map(([f,t,d])=>`<figure><button class="shot" data-f="${f}" aria-label="Enlarge ${t}"><img src="img/${f}.jpg" width="1920" height="1080" alt="${t}: four fighters in the middle of a fight"></button><figcaption><h3>${t}</h3><p>${d}</p></figcaption></figure>`).join('');
+$('bars').innerHTML=[['RTX 5070, fastest map',4],['RTX 5070, slowest map',5.3],['Intel, fastest map',13],['Intel, slowest map',31]].map(([l,v])=>`<div>${l}</div><span><i style="width:calc((100% - 72px)*${(v/31).toFixed(3)})"></i><b>${Math.round(v)} ms</b></span>`).join('');
+$('steps').innerHTML=[['A body that stands, runs and jumps','Game rules without graphics, the capsule fighter, and full map data. Drawn on screen so you can control it.','24 of 24 shoves survived. A script reaches every platform on every map, healthy and on one leg.'],['Hits, broken limbs and severing','Part health, the four states, hopping, crawling, bleeding and clotting.','Every rule in the damage table is checked, including losing parts in any order.'],['Drops and all 19 items','Falling, picking up, swapping, throwing and using.','Every item is spawned and used. No drop lands in a pit.'],['Rounds, hazards and map rotation','Round start and end, the 90 second bleed, draws, scores and shuffled maps.','1,000 rounds with random input all end, and every map is used before a repeat.'],['The three rivals','Routes, decisions, aiming, styles and difficulty.','100 fast matches: 95% of rounds end by a kill, fewer than 15% of deaths are self-inflicted, and 90% of shots have a clear line.'],['Blood in motion, display and sound','Flying and landing blood, shake, slow motion, the bottom strip, pause and settings.','I compare recorded fights with these pictures.'],['Speed','Low, medium and high quality, chosen automatically.','Under 8 ms a frame on the RTX card at your full 2560 by 1600, and 30 frames a second at low on the Intel chip.'],['Balance','Tune damage, drops and difficulty.','No item gets more than twice the kills per pickup of a typical item in its class. The scripted stand-in wins 15 to 35% of matches on normal.']].map(([t,d,c])=>`<li><div><h3>${t}</h3><p>${d}</p></div><p class="c"><b>Test:</b> ${c}</p></li>`).join('');
+const big=$('big');document.querySelectorAll('.shot').forEach(b=>b.onclick=()=>{const i=big.firstElementChild;i.src=`img/${b.dataset.f}.jpg`;i.alt=b.querySelector('img').alt;big.showModal()});big.onclick=()=>big.close();
+}</script></body></html>

@@ -1,0 +1,22 @@
+{
+  "name": "limbfall",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/start.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test tests/*.test.mjs",
+    "play": "node tools/play.mjs",
+    "soak": "node tools/soak.mjs",
+    "shots": "node tools/shoot.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier2d-compat": "^0.21.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}
